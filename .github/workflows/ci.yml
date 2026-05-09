@@ -10,9 +10,11 @@ jobs:
       matrix:
         include:
           - PYTHON: "C:/Python27"
+            PYTHON_VERSION: "2.7"
             LXML: "tests/contrib/lxml-3.6.4-cp27-cp27m-win32.whl"
             REQUIREMENTS: "tests/requirements.win.txt"
           - PYTHON: "C:/Python35"
+            PYTHON_VERSION: "3.5"
             LXML: "tests/contrib/lxml-3.6.4-cp35-cp35m-win32.whl"
             REQUIREMENTS: "tests/requirements.win.txt"
     env:
@@ -21,6 +23,14 @@ jobs:
       REQUIREMENTS: ${{ matrix.REQUIREMENTS }}
     steps:
       - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.PYTHON_VERSION }}
+          architecture: x86
+
+      - run: echo PYTHON=%pythonLocation%>>"%GITHUB_ENV%"
+        shell: cmd
 
       - run: ECHO %PYTHON%
         shell: cmd

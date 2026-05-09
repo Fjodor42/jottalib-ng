@@ -1,0 +1,65 @@
+name: CI
+
+on:
+  push:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    strategy:
+      matrix:
+        include:
+          - PYTHON: "C:/Python27"
+            LXML: "tests/contrib/lxml-3.6.4-cp27-cp27m-win32.whl"
+            REQUIREMENTS: "tests/requirements.win.txt"
+          - PYTHON: "C:/Python35"
+            LXML: "tests/contrib/lxml-3.6.4-cp35-cp35m-win32.whl"
+            REQUIREMENTS: "tests/requirements.win.txt"
+    env:
+      PYTHON: ${{ matrix.PYTHON }}
+      LXML: ${{ matrix.LXML }}
+      REQUIREMENTS: ${{ matrix.REQUIREMENTS }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - run: ECHO %PYTHON%
+        shell: cmd
+
+      - run: ECHO %LXML%
+        shell: cmd
+
+      - run: Invoke-WebRequest "https://bootstrap.pypa.io/ez_setup.py" -OutFile "c:/ez_setup.py"
+        shell: powershell
+
+      - run: Invoke-WebRequest "https://bootstrap.pypa.io/get-pip.py" -OutFile "c:/get-pip.py"
+        shell: powershell
+
+      - run: git config --global core.autocrlf false
+        shell: powershell
+
+      - run: "%PYTHON%/python.exe c:/ez_setup.py > NUL"
+        shell: cmd
+
+      - run: "%PYTHON%/python.exe c:/get-pip.py"
+        shell: cmd
+
+      - run: "%PYTHON%/Scripts/pip.exe install %LXML%"
+        shell: cmd
+
+      - run: "%PYTHON%/Scripts/pip.exe install %PY2EXE%"
+        shell: cmd
+
+      - run: "%PYTHON%/Scripts/pip.exe -q install -r %REQUIREMENTS%"
+        shell: cmd
+
+      - run: "%PYTHON%/Scripts/pip.exe install ."
+        shell: cmd
+
+      - run: set PYTHONPATH=%PYTHONPATH%;tests;%CD%\tests"
+        shell: cmd
+
+      - run: echo "PYTHONPATH=%PYTHONPATH%"
+        shell: cmd
+
+      - run: "%PYTHON%/Scripts/py.test tests"
+        shell: cmd

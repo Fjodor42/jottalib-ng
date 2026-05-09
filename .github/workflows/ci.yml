@@ -18,7 +18,6 @@ jobs:
             LXML: "tests/contrib/lxml-3.6.4-cp35-cp35m-win32.whl"
             REQUIREMENTS: "tests/requirements.win.txt"
     env:
-      PYTHON: ${{ matrix.PYTHON }}
       LXML: ${{ matrix.LXML }}
       REQUIREMENTS: ${{ matrix.REQUIREMENTS }}
     steps:
